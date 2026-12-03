@@ -4,11 +4,11 @@
 
 ## Objetivo
 
-El objetivo de esta práctica es introducir los conceptos básicos de **containerización y aprovisionamiento de infraestructura mediante Docker**, utilizando una aplicación web como ejemplo.
+El objetivo de esta práctica es desplegar una arquitectura basada en contenedores con **Docker**, reutilizando la máquina virtual aprovisionada en la práctica anterior. Se generan dos contenedores: uno con el servidor web y las dependencias necesarias para ejecutar la aplicación, y otro con el servidor de base de datos.
 
-A través de la definición de una imagen (`Dockerfile`) y de contenedores, se busca automatizar la instalación y la puesta en marcha de una aplicación y de su base de datos, aislando cada componente en su propio contenedor y dejando que Vagrant realice el aprovisionamiento de la máquina virtual.
+La aplicación debe responder a una petición realizada desde el equipo anfitrión devolviendo contenido obtenido de la base de datos. Como los contenedores no persisten los datos por sí mismos, se utiliza un volumen para conservarlos aunque se reinicie el contenedor o se reconstruya la imagen, manteniendo una infraestructura inmutable.
 
-La aplicación utilizada es una aplicación web escrita en Go que guarda datos en una base PostgreSQL y los muestra en el navegador. El código vive en otro repositorio y el aprovisionamiento lo clona solo.
+El aprovisionamiento de Vagrant se encarga de desinstalar el software de la práctica anterior, instalar Docker y descargar el código de la aplicación. La tecnología del servidor, la base de datos y el lenguaje son de libre elección; en este repositorio se usa una aplicación web en Go con PostgreSQL, y el código vive en otro repositorio que se clona automáticamente.
 
 ## Tecnologías utilizadas
 
