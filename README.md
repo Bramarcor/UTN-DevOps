@@ -4,11 +4,11 @@
 
 ## Objetivo
 
-El objetivo de esta práctica es introducir los conceptos básicos de **virtualización y aprovisionamiento de infraestructura mediante Vagrant**, utilizando un servidor web como ejemplo.
+El objetivo de esta práctica es dejar instaladas y configuradas las tres herramientas que serán la base del resto de los trabajos prácticos: **Git**, **VirtualBox** (o VMware) y **Vagrant**, y comprobar su funcionamiento aprovisionando una máquina virtual con un servidor web de ejemplo.
 
-A través de la definición de una máquina virtual y de un script de aprovisionamiento, se busca automatizar la instalación de un servidor Apache, la publicación de un sitio web y la configuración de la red, de manera que el entorno se pueda crear y reproducir con un solo comando.
+A través de un único flujo documentado y versionado, Vagrant crea una máquina virtual Ubuntu, instala y configura Apache y publica un sitio de ejemplo, de manera que el entorno se pueda crear y reproducir con un solo comando. VirtualBox o VMware actúan como proveedor de la máquina virtual, y Git permite versionar la configuración del entorno.
 
-La práctica utiliza una máquina virtual Ubuntu administrada mediante Vagrant, donde se instala Apache y se publica una aplicación web estática que se descarga automáticamente desde su repositorio.
+El sitio queda accesible desde el equipo anfitrión, lo que permite comprobar que la máquina virtual, la red y el servidor web quedaron correctamente configurados.
 
 ## Tecnologías utilizadas
 
@@ -19,6 +19,7 @@ La práctica utiliza una máquina virtual Ubuntu administrada mediante Vagrant, 
 
 ## Actividades realizadas
 
+- Instalación de las herramientas base: Git, VirtualBox (o VMware) y Vagrant.
 - Preparación y puesta en marcha del entorno virtual con Vagrant.
 - Creación de una partición de intercambio (swap) para evitar errores de memoria.
 - Instalación y configuración del servidor web Apache.
