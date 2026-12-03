@@ -4,11 +4,11 @@
 
 ## Objetivo
 
-El objetivo de esta práctica es introducir los conceptos básicos de **gestión de configuración y aprovisionamiento de infraestructura mediante Puppet**, utilizando Jenkins como aplicación de ejemplo.
+El objetivo de esta práctica es instalar **Jenkins**, la herramienta de automatización de integración continua y despliegue (CI/CD), mediante **Puppet**, la herramienta de gestión de configuración de ambientes.
 
-A través de la definición de manifiestos (`.pp`), se busca automatizar la instalación, configuración y administración de las dependencias y servicios necesarios para ejecutar Jenkins, declarando el estado deseado del entorno y permitiendo que Puppet aplique los cambios correspondientes.
+A través de la definición de manifiestos (`.pp`) se declara el estado deseado del entorno —repositorio, dependencias, paquete y servicio— y Puppet se encarga de aplicar los cambios necesarios para alcanzarlo. La comunicación entre el nodo maestro y el agente se realiza mediante certificados SSL emitidos por el propio maestro, y el agente envía periódicamente sus datos (facts) para que se verifique el estado declarado.
 
-La práctica utiliza una máquina virtual Ubuntu administrada mediante Vagrant, donde se implementan Puppet Master y Puppet Agent en el mismo entorno para comprender su funcionamiento y el mecanismo de comunicación entre ambos.
+La práctica utiliza una máquina virtual Ubuntu administrada mediante Vagrant, donde Puppet Master y Puppet Agent se ejecutan en el mismo entorno con fines didácticos. El aprovisionamiento de Jenkins se realiza con Puppet directamente, sin usar el provisioner de Puppet que ofrece Vagrant.
 
 ## Tecnologías utilizadas
 
@@ -21,6 +21,7 @@ La práctica utiliza una máquina virtual Ubuntu administrada mediante Vagrant, 
 
 - Preparación y puesta en marcha del entorno virtual con Vagrant.
 - Instalación y configuración de Puppet Master y Puppet Agent.
+- Configuración del huso horario del nodo maestro para evitar errores en las sincronizaciones.
 - Establecimiento de la comunicación y validación de certificados entre Master y Agent.
 - Análisis de la estructura de módulos y manifiestos de Puppet.
 - Creación y ejecución de directivas para instalar y configurar Jenkins.
