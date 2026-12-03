@@ -1,110 +1,164 @@
-# Práctica 2 - Unidad 2 (Docker)
+# UTN-DevOps
 
-Este repositorio levanta una VM Ubuntu con Vagrant. Dentro de la VM se instala Docker y
-quedan corriendo dos contenedores: uno con la aplicación web (Go) y otro con la base de
-datos PostgreSQL. La aplicación guarda datos en la base y los muestra en el navegador.
+# Práctica 3 – Instalación de Jenkins mediante Puppet
 
-La aplicación está en otro repositorio, en la rama `unidad-2`. El aprovisionamiento la
-clona solo, no hace falta bajarla a mano.
+## Objetivo
 
-## Antes de empezar
+El objetivo de esta práctica es introducir los conceptos básicos de **gestión de configuración y aprovisionamiento de infraestructura mediante Puppet**, utilizando Jenkins como aplicación de ejemplo.
 
-Instalá Git, Vagrant y VirtualBox. No necesitás Docker en tu máquina: se instala dentro
-de la VM.
+A través de la definición de manifiestos (`.pp`), se busca automatizar la instalación, configuración y administración de las dependencias y servicios necesarios para ejecutar Jenkins, declarando el estado deseado del entorno y permitiendo que Puppet aplique los cambios correspondientes.
 
-Si usás Windows y tenés Hyper-V o WSL2 activo, VirtualBox puede dar problemas. En ese
-caso desactivá Hyper-V o usá VMware. Si tenés una Mac con chip M1/M2/M3, VirtualBox no
-funciona; usá VMware (el Vagrantfile ya elige una imagen compatible).
+La práctica utiliza una máquina virtual Ubuntu administrada mediante Vagrant, donde se implementan Puppet Master y Puppet Agent en el mismo entorno para comprender su funcionamiento y el mecanismo de comunicación entre ambos.
 
-## Paso a paso
+## Tecnologías utilizadas
 
-1. Clonar el repositorio y entrar a la rama de la unidad 2:
+- **Vagrant:** administración y ejecución del entorno virtual.
+- **Ubuntu 22.04:** sistema operativo de la máquina virtual.
+- **Puppet:** automatización del aprovisionamiento y gestión de configuración.
+- **Jenkins:** herramienta de automatización de integración continua y despliegue (CI/CD).
 
-   ```bash
-   git clone https://github.com/Bramarcor/UTN-DevOps.git
-   cd UTN-DevOps
-   git checkout unidad-2-docker
-   ```
+## Actividades realizadas
 
-2. Levantar la VM:
+- Preparación y puesta en marcha del entorno virtual con Vagrant.
+- Instalación y configuración de Puppet Master y Puppet Agent.
+- Establecimiento de la comunicación y validación de certificados entre Master y Agent.
+- Análisis de la estructura de módulos y manifiestos de Puppet.
+- Creación y ejecución de directivas para instalar y configurar Jenkins.
+- Configuración del servicio Jenkins para utilizar el puerto `8082`.
+- Verificación del funcionamiento de Jenkins desde su interfaz web.
 
-   ```bash
-   vagrant up
-   ```
+## Ejecución de la práctica
 
-   La primera vez tarda entre 10 y 15 minutos. Descarga la imagen de Ubuntu, instala
-   Docker, clona la aplicación y arma los contenedores. Si algo falla a mitad de camino,
-   volvé a ejecutar `vagrant up` o `vagrant provision`.
+### 1. Preparación del entorno
 
-3. Cuando termina, abrí en el navegador:
-
-   ```
-   http://localhost:8085
-   ```
-
-4. Probala: escribí algo en el campo, tocá "Guardar" y fijate que aparezca como último
-   dato guardado. También podés buscar lo que guardaste antes.
-
-## Si el puerto 8085 está ocupado
-
-Vagrant avisa que no puede usar el puerto. Abrí el `Vagrantfile`, buscá esta línea y
-cambiá el número de la derecha por otro libre (por ejemplo 8086):
-
-```ruby
-config.vm.network "forwarded_port", guest: 8080, host: 8085
-```
-
-Después corré `vagrant reload` y usá el puerto nuevo en el navegador.
-
-## Qué hace `vagrant up`
-
-El script `provision/unidad-2-docker.sh` se ejecuta solo y hace esto:
-
-- Desinstala Apache y borra la aplicación de la unidad 1.
-- Instala Docker desde el repositorio oficial.
-- Clona la app de la rama `unidad-2` en `/opt/appTp2`.
-- Construye la imagen con el `Dockerfile` del repositorio.
-- Crea la red `devops-net` y el volumen `pgdata`.
-- Levanta PostgreSQL y después la aplicación.
-
-Los datos de la base quedan en el volumen `pgdata`, así que no se pierden cuando se
-reinicia el contenedor o se vuelve a aprovisionar.
-
-## Comandos que vas a usar
+Desde una terminal ubicada en el repositorio, ingresar al directorio de trabajo y cambiar a la rama correspondiente:
 
 ```bash
-vagrant up           # crear y levantar la VM
-vagrant provision    # volver a ejecutar el aprovisionamiento
-vagrant ssh          # entrar a la VM
-vagrant halt         # apagar la VM
-vagrant reload       # reiniciar (por ejemplo, después de tocar el Vagrantfile)
-vagrant destroy -f   # borrar la VM y la base de datos
+git clone https://github.com/Bramarcor/UTN-DevOps.git
+cd utn-devops
+git checkout unidad-3-puppet
 ```
 
-Para ver los contenedores y los datos guardados:
+Iniciar y aprovisionar la máquina virtual:
+
+```bash
+vagrant up --provision
+```
+
+Conectar con la máquina virtual:
 
 ```bash
 vagrant ssh
-docker ps
-docker exec devops-db psql -U devops -d devopsdb -c "SELECT * FROM data_devops;"
 ```
 
-## Problemas comunes
+### 2. Configuración de Puppet
 
-- **"Vagrant cannot forward the specified ports"**: el puerto está ocupado, cambialo
-  como se explica más arriba.
-- **"VT-x is not available"**: la virtualización está desactivada en la BIOS o Hyper-V
-  la está usando.
-- **El clonado de la app falla**: el repositorio de la aplicación tiene que ser público.
-- **La página no abre**: revisá que los contenedores estén arriba con `docker ps` y
-  mirá los logs con `docker logs devops-app`.
-- **Error de `vagrant-vbguest` al arrancar**: es un plugin viejo. Desinstalalo con
-  `vagrant plugin uninstall vagrant-vbguest` y volvé a intentar.
+Dentro de Ubuntu, ejecutar el agente para iniciar la comunicación con Puppet Master:
 
-## Repositorios
+```bash
+sudo puppet agent -t --debug
+```
 
-- Infraestructura (este repo): rama `unidad-2-docker`.
-- Aplicación: https://github.com/Bramarcor/utn-devops-app, rama `unidad-2`.
+La primera ejecución no aplica nada todavía: crea el pedido de certificado y queda esperando que el maestro lo firme. Si el proceso se queda esperando (`waiting for certificate`), presionar `Ctrl + C`. Si aparece un error `500` al pedir el certificado, es un comportamiento conocido de Puppet 5 con Ruby 3; el pedido igual queda registrado. En ambos casos se puede comprobar con:
 
-Si el repositorio o la rama de la aplicación cambian, se editan las dos primeras
-variables de `provision/unidad-2-docker.sh` y se corre `vagrant provision`.
+```bash
+sudo puppet cert list
+```
+
+Firmar el certificado del agente desde el entorno que contiene Puppet Master:
+
+```bash
+sudo puppet cert sign utn-devops.localhost
+```
+
+Volver a ejecutar el agente para aplicar las configuraciones:
+
+```bash
+sudo puppet agent -t --debug
+```
+
+Este proceso instala y configura Jenkins mediante las directivas declaradas en los manifiestos de Puppet.
+
+### 3. Verificación de la configuración
+
+Consultar la estructura del módulo Jenkins:
+
+```bash
+ls -l /etc/puppet/code/environments/production/modules/jenkins/
+```
+
+Validar el manifiesto:
+
+```bash
+sudo puppet parser validate /etc/puppet/code/environments/production/modules/jenkins/manifests/init.pp
+```
+
+Verificar el estado del servicio Jenkins:
+
+```bash
+sudo systemctl status jenkins
+```
+
+Comprobar el puerto de escucha:
+
+```bash
+sudo ss -ltnp | grep ':8082'
+```
+
+### 4. Acceso a Jenkins
+
+Desde el navegador del equipo anfitrión, ingresar a:
+
+[http://127.0.0.1:8082](http://127.0.0.1:8082)
+
+Para obtener la contraseña inicial de administrador, ejecutar dentro de Ubuntu:
+
+```bash
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+```
+
+Copiar la contraseña en la interfaz web y seleccionar **Install suggested plugins**.
+
+Finalmente, crear el usuario administrador y completar la configuración inicial.
+
+### 5. Finalización
+
+Salir de la máquina virtual:
+
+```bash
+exit
+```
+
+Detener la máquina virtual desde la terminal del equipo anfitrión:
+
+```bash
+vagrant halt
+```
+
+## Estructura de los archivos de Puppet
+
+```
+hostConfigs/puppet/
+├── puppet.conf        # configuración del master y del agente
+├── site.pp            # qué clases se aplican a cada nodo
+└── init_jenkins.pp    # módulo que instala y configura Jenkins
+```
+
+Vagrant copia estos archivos a la máquina virtual y `Vagrant.bootstrap.sh` los ubica en su lugar definitivo:
+
+- `puppet.conf` → `/etc/puppet/puppet.conf`
+- `site.pp` → `/etc/puppet/code/environments/production/manifests/site.pp`
+- `init_jenkins.pp` → `/etc/puppet/code/environments/production/modules/jenkins/manifests/init.pp`
+
+## Resultado esperado
+
+Obtener una instancia funcional de Jenkins instalada y configurada automáticamente mediante Puppet, comprendiendo cómo utilizar manifiestos para declarar el estado deseado de un entorno y automatizar la administración de sus componentes.
+
+**Alcance:** esta práctica contempla la instalación inicial de Jenkins y sus complementos sugeridos. No incluye la configuración de pipelines ni la ejecución de Jobs, ya que esos contenidos corresponden a etapas posteriores del curso.
+
+## Observaciones
+
+- Puppet Master y Puppet Agent se ejecutan en la misma máquina virtual con fines didácticos.
+- La instalación y configuración de Jenkins se realiza mediante manifiestos de Puppet.
+- El puerto de acceso configurado para Jenkins es `8082`. Se define con un drop-in de systemd (`/etc/systemd/system/jenkins.service.d/override.conf`) para no modificar el archivo que instala el paquete.
+- Si se utiliza Git Bash en Windows, no es necesario ejecutar el comando `set PATH` indicado para CMD en la guía original.
