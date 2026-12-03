@@ -1,110 +1,135 @@
-# Práctica 2 - Unidad 2 (Docker)
+# UTN-DevOps
 
-Este repositorio levanta una VM Ubuntu con Vagrant. Dentro de la VM se instala Docker y
-quedan corriendo dos contenedores: uno con la aplicación web (Go) y otro con la base de
-datos PostgreSQL. La aplicación guarda datos en la base y los muestra en el navegador.
+# Práctica 2 – Aprovisionamiento de una aplicación con Docker
 
-La aplicación está en otro repositorio, en la rama `unidad-2`. El aprovisionamiento la
-clona solo, no hace falta bajarla a mano.
+## Objetivo
 
-## Antes de empezar
+El objetivo de esta práctica es introducir los conceptos básicos de **containerización y aprovisionamiento de infraestructura mediante Docker**, utilizando una aplicación web como ejemplo.
 
-Instalá Git, Vagrant y VirtualBox. No necesitás Docker en tu máquina: se instala dentro
-de la VM.
+A través de la definición de una imagen (`Dockerfile`) y de contenedores, se busca automatizar la instalación y la puesta en marcha de una aplicación y de su base de datos, aislando cada componente en su propio contenedor y dejando que Vagrant realice el aprovisionamiento de la máquina virtual.
 
-Si usás Windows y tenés Hyper-V o WSL2 activo, VirtualBox puede dar problemas. En ese
-caso desactivá Hyper-V o usá VMware. Si tenés una Mac con chip M1/M2/M3, VirtualBox no
-funciona; usá VMware (el Vagrantfile ya elige una imagen compatible).
+La aplicación utilizada es una aplicación web escrita en Go que guarda datos en una base PostgreSQL y los muestra en el navegador. El código vive en otro repositorio y el aprovisionamiento lo clona solo.
 
-## Paso a paso
+## Tecnologías utilizadas
 
-1. Clonar el repositorio y entrar a la rama de la unidad 2:
+- **Vagrant:** administración y ejecución del entorno virtual.
+- **Ubuntu 22.04:** sistema operativo de la máquina virtual.
+- **Docker:** construcción de la imagen y ejecución de los contenedores.
+- **PostgreSQL:** base de datos de la aplicación, en un contenedor aparte.
+- **Go:** lenguaje de la aplicación de ejemplo.
 
-   ```bash
-   git clone https://github.com/Bramarcor/UTN-DevOps.git
-   cd UTN-DevOps
-   git checkout unidad-2-docker
-   ```
+## Actividades realizadas
 
-2. Levantar la VM:
+- Preparación y puesta en marcha del entorno virtual con Vagrant.
+- Limpieza del software instalado en la práctica anterior (Apache de la unidad 1).
+- Instalación de Docker desde su repositorio oficial.
+- Construcción de la imagen de la aplicación a partir del `Dockerfile`.
+- Creación de una red y un volumen para los contenedores.
+- Puesta en marcha de PostgreSQL y de la aplicación.
+- Verificación del funcionamiento desde el navegador y de la persistencia de los datos.
 
-   ```bash
-   vagrant up
-   ```
+## Ejecución de la práctica
 
-   La primera vez tarda entre 10 y 15 minutos. Descarga la imagen de Ubuntu, instala
-   Docker, clona la aplicación y arma los contenedores. Si algo falla a mitad de camino,
-   volvé a ejecutar `vagrant up` o `vagrant provision`.
+### 1. Preparación del entorno
 
-3. Cuando termina, abrí en el navegador:
-
-   ```
-   http://localhost:8085
-   ```
-
-4. Probala: escribí algo en el campo, tocá "Guardar" y fijate que aparezca como último
-   dato guardado. También podés buscar lo que guardaste antes.
-
-## Si el puerto 8085 está ocupado
-
-Vagrant avisa que no puede usar el puerto. Abrí el `Vagrantfile`, buscá esta línea y
-cambiá el número de la derecha por otro libre (por ejemplo 8086):
-
-```ruby
-config.vm.network "forwarded_port", guest: 8080, host: 8085
-```
-
-Después corré `vagrant reload` y usá el puerto nuevo en el navegador.
-
-## Qué hace `vagrant up`
-
-El script `provision/unidad-2-docker.sh` se ejecuta solo y hace esto:
-
-- Desinstala Apache y borra la aplicación de la unidad 1.
-- Instala Docker desde el repositorio oficial.
-- Clona la app de la rama `unidad-2` en `/opt/appTp2`.
-- Construye la imagen con el `Dockerfile` del repositorio.
-- Crea la red `devops-net` y el volumen `pgdata`.
-- Levanta PostgreSQL y después la aplicación.
-
-Los datos de la base quedan en el volumen `pgdata`, así que no se pierden cuando se
-reinicia el contenedor o se vuelve a aprovisionar.
-
-## Comandos que vas a usar
+Desde una terminal, clonar el repositorio, entrar al directorio de trabajo y cambiar a la rama correspondiente:
 
 ```bash
-vagrant up           # crear y levantar la VM
-vagrant provision    # volver a ejecutar el aprovisionamiento
-vagrant ssh          # entrar a la VM
-vagrant halt         # apagar la VM
-vagrant reload       # reiniciar (por ejemplo, después de tocar el Vagrantfile)
-vagrant destroy -f   # borrar la VM y la base de datos
+git clone https://github.com/Bramarcor/UTN-DevOps.git
+cd utn-devops
+git checkout unidad-2-docker
 ```
 
-Para ver los contenedores y los datos guardados:
+Iniciar y aprovisionar la máquina virtual:
+
+```bash
+vagrant up
+```
+
+La primera vez tarda entre 10 y 15 minutos: descarga la imagen de Ubuntu, instala Docker, clona la aplicación y arma los contenedores. Si algo falla a mitad de camino, se puede volver a ejecutar `vagrant up` o `vagrant provision`.
+
+### 2. Acceso a la aplicación
+
+Desde el navegador del equipo anfitrión, ingresar a:
+
+[http://localhost:8085](http://localhost:8085)
+
+En la página se puede escribir un dato, guardarlo y verificar que quede registrado como último dato guardado. También se pueden buscar los datos guardados antes.
+
+### 3. Verificación de la configuración
+
+Conectarse con la máquina virtual:
 
 ```bash
 vagrant ssh
+```
+
+Comprobar que los contenedores estén corriendo:
+
+```bash
 docker ps
+```
+
+Consultar los datos guardados en PostgreSQL:
+
+```bash
 docker exec devops-db psql -U devops -d devopsdb -c "SELECT * FROM data_devops;"
 ```
 
-## Problemas comunes
+Los datos quedan en el volumen `pgdata`, así que se mantienen aunque se reinicie el contenedor o se vuelva a aprovisionar.
 
-- **"Vagrant cannot forward the specified ports"**: el puerto está ocupado, cambialo
-  como se explica más arriba.
-- **"VT-x is not available"**: la virtualización está desactivada en la BIOS o Hyper-V
-  la está usando.
-- **El clonado de la app falla**: el repositorio de la aplicación tiene que ser público.
-- **La página no abre**: revisá que los contenedores estén arriba con `docker ps` y
-  mirá los logs con `docker logs devops-app`.
-- **Error de `vagrant-vbguest` al arrancar**: es un plugin viejo. Desinstalalo con
-  `vagrant plugin uninstall vagrant-vbguest` y volvé a intentar.
+### 4. Finalización
+
+Salir de la máquina virtual:
+
+```bash
+exit
+```
+
+Detener la máquina virtual desde la terminal del equipo anfitrión:
+
+```bash
+vagrant halt
+```
+
+## Estructura de los archivos
+
+```
+Dockerfile                        # imagen de la aplicación
+provision/unidad-2-docker.sh      # aprovisionamiento de la VM
+Vagrantfile                       # definición de la máquina virtual
+```
+
+`Vagrantfile` copia el `Dockerfile` a la máquina virtual y ejecuta `provision/unidad-2-docker.sh`, que hace esto:
+
+- Desinstala Apache y borra la aplicación de la unidad 1.
+- Instala Docker desde el repositorio oficial.
+- Clona la aplicación de la rama `unidad-2` en `/opt/appTp2`.
+- Construye la imagen con el `Dockerfile`.
+- Crea la red `devops-net` y el volumen `pgdata`.
+- Levanta PostgreSQL y después la aplicación.
+
+## Resultado esperado
+
+Obtener una aplicación web funcional, con su base de datos, corriendo en contenedores Docker sobre una máquina virtual aprovisionada automáticamente por Vagrant, comprendiendo cómo se construye una imagen, cómo se comunican los contenedores y cómo se conservan los datos.
+
+## Observaciones
+
+- La aplicación se expone en el puerto `8085` del host, que se redirige al `8080` de la máquina virtual.
+- Si el puerto `8085` está ocupado, Vagrant avisa. En el `Vagrantfile` se puede cambiar el número de la derecha por otro libre:
+
+  ```ruby
+  config.vm.network "forwarded_port", guest: 8080, host: 8085
+  ```
+
+  Después hay que correr `vagrant reload` y usar el puerto nuevo en el navegador.
+- Si se usa Windows con Hyper-V o WSL2 activo, VirtualBox puede dar problemas. En ese caso hay que desactivar Hyper-V o usar VMware.
+- Si se usa una Mac con chip M1/M2/M3, VirtualBox no funciona; el `Vagrantfile` ya elige una imagen compatible para VMware.
+- Si aparece un error de `vagrant-vbguest` al arrancar, es un plugin viejo. Se puede desinstalar con `vagrant plugin uninstall vagrant-vbguest` y volver a intentar.
+- El clonado de la aplicación requiere que el repositorio `utn-devops-app` sea público.
+- Si la página no abre, revisar que los contenedores estén arriba con `docker ps` y mirar los logs con `docker logs devops-app`.
 
 ## Repositorios
 
 - Infraestructura (este repo): rama `unidad-2-docker`.
 - Aplicación: https://github.com/Bramarcor/utn-devops-app, rama `unidad-2`.
-
-Si el repositorio o la rama de la aplicación cambian, se editan las dos primeras
-variables de `provision/unidad-2-docker.sh` y se corre `vagrant provision`.
