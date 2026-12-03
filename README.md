@@ -36,7 +36,7 @@ Desde una terminal, clonar el repositorio, entrar al directorio de trabajo y cam
 ```bash
 git clone https://github.com/Bramarcor/UTN-DevOps.git
 cd utn-devops
-git checkout unidad-1-vagant
+git checkout unidad-1-vagrant
 ```
 
 Iniciar y aprovisionar la máquina virtual:
@@ -133,5 +133,5 @@ Obtener un sitio web funcional servido por Apache sobre una máquina virtual cre
 
 ## Repositorios
 
-- Infraestructura (este repo): rama `unidad-1-vagant`.
+- Infraestructura (este repo): rama `unidad-1-vagrant`.
 - Aplicación: https://github.com/Fichen/utn-devops-app, rama `unidad-1`.
