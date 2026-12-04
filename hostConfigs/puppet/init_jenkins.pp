@@ -27,6 +27,22 @@ class jenkins {
     subscribe   => File['/etc/apt/sources.list.d/jenkins.list'],
   }
 
+  # Go es el runtime de la aplicacion que testea el pipeline (go.mod exige >= 1.25).
+  # Ubuntu 22.04 solo empaqueta Go 1.18, por eso se instala el tarball oficial.
+  $go_version = '1.27.4'
+
+  exec { 'instalar-go':
+    command => "/usr/bin/curl -fsSL https://go.dev/dl/go${go_version}.linux-amd64.tar.gz -o /tmp/go.tar.gz && /bin/rm -rf /usr/local/go && /usr/bin/tar -C /usr/local -xzf /tmp/go.tar.gz",
+    creates => '/usr/local/go/bin/go',
+    timeout => 600,
+  }
+
+  file { '/usr/local/bin/go':
+    ensure  => link,
+    target  => '/usr/local/go/bin/go',
+    require => Exec['instalar-go'],
+  }
+
   # Java es un requisito de Jenkins
   $enhancers = ['fontconfig', 'openjdk-21-jre', 'jenkins']
 
