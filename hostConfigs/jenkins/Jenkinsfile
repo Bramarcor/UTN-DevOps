@@ -62,7 +62,7 @@ pipeline {
       echo 'Pipeline FALLIDO: revisar el stage que fallo.'
     }
     always {
-      cleanWs()
+      deleteDir()
     }
   }
 }
