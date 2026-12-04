@@ -1,0 +1,68 @@
+// Pipeline de la Unidad 4: compila la aplicacion y ejecuta sus pruebas unitarias.
+// El job de Jenkins debe apuntar a este archivo con:
+//   SCM: https://github.com/Bramarcor/UTN-DevOps.git
+//   Branch: */unidad-4-jenkins
+//   Script Path: hostConfigs/jenkins/Jenkinsfile
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+    buildDiscarder(logRotator(numToKeepStr: '10'))
+    timeout(time: 20, unit: 'MINUTES')
+  }
+
+  environment {
+    APP_REPO   = 'https://github.com/Bramarcor/utn-devops-app.git'
+    APP_BRANCH = 'unidad-2'
+    // El runtime de Go se instala en /usr/local/go (ver init_jenkins.pp).
+    PATH = "/usr/local/go/bin:${env.PATH}"
+  }
+
+  // La VM esta en una red local (NAT), por lo que GitHub no puede enviarle
+  // webhooks. El cron hace que Jenkins vuelva a clonar la aplicacion cada
+  // unos minutos y detecte los cambios mergeados en su repositorio.
+  triggers {
+    cron('H/5 * * * *')
+  }
+
+  stages {
+    stage('Checkout app') {
+      steps {
+        dir('app') {
+          git branch: env.APP_BRANCH, url: env.APP_REPO
+        }
+      }
+    }
+
+    stage('Build') {
+      steps {
+        dir('app') {
+          sh 'go version'
+          sh 'go build ./...'
+        }
+      }
+    }
+
+    stage('Unit tests') {
+      steps {
+        dir('app') {
+          sh 'go test ./... -v'
+        }
+      }
+    }
+  }
+
+  post {
+    success {
+      echo 'Pipeline OK: build y pruebas unitarias completados.'
+    }
+    failure {
+      echo 'Pipeline FALLIDO: revisar el stage que fallo.'
+    }
+    always {
+      cleanWs()
+    }
+  }
+}
