@@ -109,17 +109,48 @@ Finalizar la configuración y, cuando Jenkins vuelva al inicio de sesión, ingre
 
 ### 3. Creación del job de Pipeline
 
-En Jenkins, crear un nuevo item con estas opciones:
+Ingresar a Jenkins con el usuario `admin` y la contraseña `utndevops`. Desde el menú lateral izquierdo, hacer clic en **Nueva Tarea** (New Item).
 
-- **Nombre:** `utn-devops-pipeline`
-- **Tipo:** Pipeline
-- **Definition:** Pipeline script from SCM
-- **SCM:** Git
+#### 3.1. Nombre y tipo de job
+
+- **Nombre del job:** `DevOpsAppTest`
+- Seleccionar **Pipeline**
+- Hacer clic en **OK**
+
+#### 3.2. Configuración general
+
+- Tildar **Desechar ejecuciones antiguas** (Discard old builds).
+  - **Número máximo de ejecuciones a guardar:** `3`
+- Tildar **No permitir ejecuciones concurrentes** (Do not allow concurrent builds).
+- Tildar **Proyecto de GitHub** (GitHub Project).
+  - **URL del proyecto:** `https://github.com/Bramarcor/utn-devops-app.git`
+- Tildar **Consultar repositorio (SCM)** (Poll SCM).
+  - **Programación:** `* * * * *`
+  - Hacer clic fuera del campo para que Jenkins tome el valor.
+
+> La opción **Consultar repositorio (SCM)** hace que Jenkins revise el repositorio cada minuto y ejecute la tarea si encuentra cambios. Es la configuración mínima de integración continua cuando no se utilizan webhooks o notificaciones desde GitHub.
+
+#### 3.3. Definición del Pipeline
+
+- **Definition:** `Pipeline script from SCM`
+- **SCM:** `Git`
 - **Repository URL:** `https://github.com/Bramarcor/UTN-DevOps.git`
+- **Credentials:** `- none -`
 - **Branch Specifier:** `*/unidad-4-jenkins`
 - **Script Path:** `hostConfigs/jenkins/Jenkinsfile`
+- Tildar **Lightweight checkout**
 
-Guardar y ejecutar **Build Now**.
+Hacer clic en **Apply** y luego en **Guardar**.
+
+#### 3.4. Ejecutar el pipeline
+
+1. Ingresar a `http://127.0.0.1:8082/job/DevOpsAppTest/`.
+2. Hacer clic en **Construir ahora** (Build Now). Esto ejecuta manualmente la tarea: Jenkins obtiene el código de la aplicación, lo compila y corre las pruebas unitarias.
+3. Hacer clic en el número de la última ejecución (por ejemplo `#1`).
+4. Hacer clic en **Console Output** para ver los registros del build.
+5. Volver a `http://127.0.0.1:8082/job/DevOpsAppTest/` y verificar que el pipeline se haya ejecutado correctamente.
+
+> Una vez que el pipeline pasa satisfactoriamente (al menos hasta las pruebas unitarias), se recomienda realizar el merge del cambio en el repositorio de aplicación, según la estrategia de versionado del proyecto.
 
 ### 4. Pipeline
 
