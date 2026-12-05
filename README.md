@@ -67,6 +67,8 @@ vagrant ssh
 
 Esta parte se realiza una sola vez desde la interfaz web.
 
+> **Credenciales de Jenkins:** el usuario administrador que se debe crear es **`admin`** y la contraseña es **`utndevops`**.
+
 Abrir en el navegador del equipo anfitrión:
 
 [http://127.0.0.1:8082](http://127.0.0.1:8082)
