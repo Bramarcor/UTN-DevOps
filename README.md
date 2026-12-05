@@ -71,15 +71,39 @@ Abrir en el navegador del equipo anfitrión:
 
 [http://127.0.0.1:8082](http://127.0.0.1:8082)
 
-Obtener la contraseña inicial de administrador dentro de la máquina virtual:
+#### 2.1. Obtener el código de desbloqueo
+
+La primera vez, Jenkins muestra la pantalla **Unlock Jenkins** y pide un código inicial. Obtenerlo dentro de la máquina virtual:
 
 ```bash
 sudo cat /var/lib/jenkins/secrets/initialAdminPassword
 ```
 
-Ingresar la contraseña, seleccionar **Install suggested plugins** y crear el usuario administrador.
+Copiar el código que devuelve el comando y pegarlo en la pantalla de desbloqueo.
+
+#### 2.2. Instalar los plugins sugeridos
+
+Seleccionar **Install suggested plugins** y esperar a que termine la instalación.
 
 > Es importante instalar los plugins sugeridos: el pipeline necesita los plugins de Pipeline, Git y Timestamper.
+
+#### 2.3. Crear el usuario administrador
+
+Completar el formulario con estas credenciales:
+
+| Campo | Valor |
+|---|---|
+| Usuario | `admin` |
+| Contraseña | `utndevops` |
+| Nombre completo | `admin` |
+| Correo electrónico | el correo que corresponda al equipo |
+
+Finalizar la configuración y, cuando Jenkins vuelva al inicio de sesión, ingresar con:
+
+| Campo | Valor |
+|---|---|
+| Usuario | `admin` |
+| Contraseña | `utndevops` |
 
 ### 3. Creación del job de Pipeline
 
